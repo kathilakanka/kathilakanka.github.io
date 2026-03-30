@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wait 👀</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#020617,#0f172a);
+    color: #f8fafc;
+    overflow: hidden;
+}
+
+/* sections */
+.section {
+    position: absolute;
+    width: 100%;
+    height: 100vh;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.active {
+    display: flex;
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+    from {opacity:0; transform: scale(0.95);}
+    to {opacity:1; transform: scale(1);}
+}
+
+/* card */
+.card {
+    background: #111827;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    width: 320px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.6);
+}
+
+/* buttons */
+button {
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: none;
+    margin-top: 15px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#yes { background: #22c55e; color: white; }
+#no {
+    background: #ef4444;
+    color: white;
+    position: absolute;
+    left: 50%;
+    top: 70%;
+    transform: translate(-50%, -50%);
+}
+
+.typing {
+    border-right: 2px solid #f8fafc;
+    display: inline-block;
+}
+
+/* emojis */
+.emoji {
+    position: absolute;
+    font-size: 20px;
+    animation: float 5s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes float {
+    from { transform: translateY(100vh); }
+    to { transform: translateY(-10vh); }
+}
+
+a { color: #93c5fd; font-weight: bold; }
+</style>
+</head>
+
+<body>
+
+<!-- MUSIC -->
+<audio id="bgMusic" loop>
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_2b4c4c1b62.mp3">
+</audio>
+
+<!-- PAGE 1 -->
+<div class="section active" id="s1">
+    <div class="card">
+        <h2>Hey… wait 👀</h2>
+        <p>Give me 10 seconds</p>
+        <button onclick="start()">Continue</button>
+    </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="section" id="s2">
+    <div class="card">
+        <h3 id="text" class="typing"></h3>
+    </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="section" id="s3">
+    <div class="card">
+        <h2>Coffee sometime? ☕🙂</h2>
+        <button id="yes" onclick="go(4)">Yes 😄</button>
+        <button id="no">No 😅</button>
+    </div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="section" id="s4">
+    <div class="card">
+        <h2>✨ Date Confirmed ✨</h2>
+        <p>That was a smart decision 😌</p>
+        <a href="https://instagram.com/kikikiki_bibibibi" target="_blank">
+            Continue on Instagram →
+        </a>
+    </div>
+</div>
+
+<script>
+// navigation
+function go(n) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById("s"+n).classList.add("active");
+}
+
+// START (music + typing)
+function start() {
+    playMusic();
+    go(2);
+    startTyping();
+}
+
+// music fade-in (safe)
+function playMusic() {
+    const music = document.getElementById("bgMusic");
+    music.volume = 0;
+    music.play().catch(() => {});
+
+    let v = 0;
+    let fade = setInterval(() => {
+        if (v < 0.4) {
+            v += 0.05;
+            music.volume = v;
+        } else clearInterval(fade);
+    }, 200);
+}
+
+// typing effect (classy + witty)
+const line = "You seem like the kind of person who’s either really interesting… or slightly dangerous — I’m curious which 😌";
+let i = 0;
+
+function startTyping() {
+    const el = document.getElementById("text");
+    el.innerHTML = "";
+
+    let interval = setInterval(() => {
+        el.innerHTML += line[i];
+        i++;
+        if (i >= line.length) {
+            clearInterval(interval);
+            setTimeout(() => go(3), 1200);
+        }
+    }, 35);
+}
+
+// emojis
+const emojis = ["✨","💫","🌸","💖","🫶"];
+setInterval(() => {
+    const e = document.createElement("div");
+    e.className = "emoji";
+    e.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+    e.style.left = Math.random()*100 + "vw";
+    document.body.appendChild(e);
+
+    setTimeout(() => e.remove(), 5000);
+}, 500);
+
+// vibration
+function vibrate(ms){
+    if(navigator.vibrate) navigator.vibrate(ms);
+}
+
+// NO button
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+
+let count = 0;
+
+function moveNo() {
+    vibrate(10);
+    count++;
+
+    if (count <= 10) {
+        const x = Math.random()*200 - 100;
+        const y = Math.random()*200 - 100;
+
+        noBtn.style.transform =
+        `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+
+        yesBtn.style.transform = `scale(${1 + count*0.1})`;
+    }
+
+    if (count === 10) {
+        yesBtn.style.position = "fixed";
+        yesBtn.style.top = "0";
+        yesBtn.style.left = "0";
+        yesBtn.style.width = "100vw";
+        yesBtn.style.height = "100vh";
+        yesBtn.innerText = "YES 😌";
+    }
+}
+
+noBtn.addEventListener("mouseover", moveNo);
+noBtn.addEventListener("click", moveNo);
+</script>
+
+</body>
+</html>
